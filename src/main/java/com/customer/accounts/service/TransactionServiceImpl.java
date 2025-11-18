@@ -12,6 +12,7 @@ import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Service
@@ -32,7 +33,7 @@ public class TransactionServiceImpl implements TransactionService {
     @Transactional
     @Override
     public TransactionResponse createTransaction(TransactionRequest request) {
-        if(request == null){
+        if (request == null) {
             throw new IllegalArgumentException("TransactionRequest should not be null");
         }
         Account account = accountRepository.findById(request.accountId())
@@ -41,8 +42,18 @@ public class TransactionServiceImpl implements TransactionService {
         OperationType operationType = operationTypesRepository.findById(request.operationTypeId())
                 .orElseThrow(() -> new EntityNotFoundException("OperationType not found with ID: " + request.operationTypeId()));
 
+        if (operationType.getOperationTypeId() != 4 && (
+                account.getCreditLimit().add(account.getBalance()).doubleValue() < request.amount().doubleValue())) {
+            throw new IllegalArgumentException("Insufficient funds for this transaction.");
+        }
+
         var amount = normalizeAmountByOperationType(operationType.getOperationTypeId(), request.amount());
 
+        var updatedAccount = new Account(account.getAccountId(),
+                account.getDocumentNumber(),
+                account.getBalance(),
+                account.getCreditLimit().add(amount));
+        accountRepository.save(updatedAccount);
         Transaction transaction = new Transaction(account, operationType, amount, LocalDateTime.now());
 
         return transaction.toTransactionResponse(transactionRepository.save(transaction));

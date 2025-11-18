@@ -47,7 +47,7 @@ class TransactionServiceImplTest {
 
     @BeforeEach
     void setUp() {
-        account = new Account(1L, "12345678900");
+        account = new Account(1L, "12345678900",BigDecimal.ZERO,BigDecimal.valueOf(1000));
         operationType = new OperationType(4L, "PAYMENT");
         operationType1 = new OperationType(1L, "PURCHASE");
 
@@ -61,7 +61,7 @@ class TransactionServiceImplTest {
         when(accountRepository.findById(1L)).thenReturn(Optional.of(account));
         when(operationTypesRepository.findById(4L)).thenReturn(Optional.of(operationType));
 
-        Transaction transaction = new Transaction(account, operationType, new BigDecimal("100.0"), LocalDateTime.now());
+        Transaction transaction = new Transaction(account, operationType, BigDecimal.valueOf(100.0), LocalDateTime.now());
         when(transactionRepository.save(any(Transaction.class))).thenReturn(transaction);
 
         TransactionResponse response = transactionService.createTransaction(transactionRequest);

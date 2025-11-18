@@ -7,6 +7,8 @@ import jakarta.persistence.EntityNotFoundException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+
 @Service
 public class AccountServiceImpl implements AccountService {
     private final AccountRepository accountRepository;
@@ -17,7 +19,7 @@ public class AccountServiceImpl implements AccountService {
     @Override
     public AccountResponse createAccount(String documentNumber) {
         try {
-            var account = new Account(documentNumber);
+            var account = new Account(null,documentNumber, BigDecimal.ZERO,BigDecimal.valueOf(1000));
             return account.toAccountResponse(accountRepository.save(account));
         } catch (DataIntegrityViolationException ex) {
             throw new DataIntegrityViolationException("Account already exists with document_number:" + documentNumber);

@@ -13,6 +13,8 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.math.BigDecimal;
+
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -36,7 +38,7 @@ class AccountControllerTest {
         // Arrange
         AccountRequest request = new AccountRequest("12345678900");
 
-        AccountResponse response = new AccountResponse(1L,"12345678900");
+        AccountResponse response = new AccountResponse(1L, "12345678900", BigDecimal.ZERO, BigDecimal.valueOf(1000.00));
         Mockito.when(accountService.createAccount(anyString()))
                 .thenReturn(response);
 
@@ -47,7 +49,9 @@ class AccountControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.account_id").value(1))
-                .andExpect(jsonPath("$.document_number").value("12345678900"));
+                .andExpect(jsonPath("$.document_number").value("12345678900"))
+                .andExpect(jsonPath("$.credit_limit").value(1000.00))
+                .andExpect(jsonPath("$.account_balance").value(0.00));
 
         Mockito.verify(accountService).createAccount("12345678900");
     }
@@ -55,7 +59,7 @@ class AccountControllerTest {
     @Test
     void getAccount_shouldReturnAccountResponse_whenAccountExists() throws Exception {
         // Arrange
-        AccountResponse response = new AccountResponse(1L, "98765");
+        AccountResponse response = new AccountResponse(1L, "98765", BigDecimal.ZERO, BigDecimal.valueOf(1000.00));
 
         Mockito.when(accountService.getAccountById(eq(1L)))
                 .thenReturn(response);
@@ -65,7 +69,9 @@ class AccountControllerTest {
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.account_id").value(1))
-                .andExpect(jsonPath("$.document_number").value("98765"));
+                .andExpect(jsonPath("$.document_number").value("98765"))
+                .andExpect(jsonPath("$.credit_limit").value(1000.00))
+                .andExpect(jsonPath("$.account_balance").value(0.00));
 
         Mockito.verify(accountService).getAccountById(1L);
     }

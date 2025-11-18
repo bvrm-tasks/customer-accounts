@@ -18,7 +18,7 @@ public record TransactionRequest(
 
         @JsonProperty("amount")
         @NotNull(message = "Amount is required")
-        @DecimalMin(value = "0.01", message = "Amount must be greater than zero")
+        @DecimalMin(value = "0.00" , message = "Amount must be zero or greater")
         @Digits(integer = 12, fraction = 2, message = "Amount must be a valid monetary value with up to 12 digits and 2 decimal places")
         BigDecimal amount) {
 }

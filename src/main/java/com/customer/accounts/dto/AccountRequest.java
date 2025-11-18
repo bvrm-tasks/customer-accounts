@@ -5,6 +5,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
+import java.math.BigDecimal;
+
 @Schema(description = "Request payload for creating a new account")
 public record AccountRequest(
         @JsonProperty("document_number")
